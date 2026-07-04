@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>볼파이트 아레나 — BALL FIGHT ARENA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">●</span>
+      <h1>BALL FIGHT <span class="brand-sub">ARENA</span></h1>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-view="roster">로스터 제작</button>
+      <button class="tab-btn" data-view="battle">배틀 아레나</button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ===================== ROSTER / CREATOR ===================== -->
+    <section id="view-roster" class="view active">
+      <div class="roster-layout">
+
+        <div class="creator-panel panel">
+          <div class="panel-head">
+            <span class="eyebrow">01 · CREATE</span>
+            <h2 id="creator-title">새 파이터 만들기</h2>
+          </div>
+
+          <form id="creator-form">
+            <div class="field-row">
+              <div class="image-drop" id="image-drop" title="캐릭터 이미지">
+                <img id="image-preview" alt="" hidden>
+                <span id="image-placeholder">캐릭터<br>이미지</span>
+                <input type="file" id="image-input" accept="image/*" hidden>
+              </div>
+
+              <div class="field-stack">
+                <label class="field">
+                  <span class="field-label">이름</span>
+                  <input type="text" id="input-name" placeholder="예: 번개주먹" maxlength="12" required>
+                </label>
+
+                <label class="field">
+                  <span class="field-label">공격 방식</span>
+                  <select id="input-type">
+                    <option value="melee">근접 — 부딪히면 즉시 타격</option>
+                    <option value="ranged">원거리 — 일정 간격으로 투사체 발사</option>
+                    <option value="skill">스킬 — 주기적으로 광역 충격파</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="field-row stats-row">
+              <label class="field">
+                <span class="field-label">체력 <b id="hp-out">150</b></span>
+                <input type="range" id="input-hp" min="50" max="300" value="150" step="10">
+              </label>
+              <label class="field">
+                <span class="field-label">데미지 <b id="dmg-out">15</b></span>
+                <input type="range" id="input-damage" min="5" max="50" value="15" step="1">
+              </label>
+              <label class="field">
+                <span class="field-label">공격 범위(사거리) <b id="range-out">40</b>px</span>
+                <input type="range" id="input-range" min="0" max="150" value="40" step="5">
+              </label>
+              <label class="field">
+                <span class="field-label">공격 길이(크기) <b id="length-out">20</b>px</span>
+                <input type="range" id="input-length" min="5" max="60" value="20" step="1">
+              </label>
+            </div>
+
+            <div class="field-row">
+              <div class="mini-upload">
+                <div class="mini-drop" id="skillimg-drop">
+                  <img id="skillimg-preview" alt="" hidden>
+                  <span id="skillimg-placeholder"><i class="ti ti-photo"></i>공격 기술<br>이미지</span>
+                  <input type="file" id="skillimg-input" accept="image/*" hidden>
+                </div>
+                <button type="button" class="icon-btn small" id="skillimg-clear">지우기</button>
+              </div>
+
+              <div class="mini-upload">
+                <div class="mini-drop" id="sound-drop">
+                  <span id="sound-placeholder"><i class="ti ti-volume"></i><span id="sound-status">공격 사운드<br>(선택)</span></span>
+                  <input type="file" id="sound-input" accept="audio/*" hidden>
+                </div>
+                <button type="button" class="icon-btn small" id="sound-clear">지우기</button>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="save-btn">파이터 저장</button>
+              <button type="button" class="btn btn-ghost" id="cancel-edit-btn" hidden>취소</button>
+            </div>
+          </form>
+
+          <div class="ai-panel">
+            <button type="button" class="ai-toggle" id="ai-toggle">
+              ✨ AI 파이터 도우미로 자동 생성
+            </button>
+            <div class="ai-body" id="ai-body" hidden>
+              <p class="ai-desc">
+                이 사이트는 서버가 없어서, AI 기능을 쓰려면 본인의 Anthropic API 키가 필요해요.
+                <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>에서 발급받을 수 있고,
+                키는 이 브라우저에만 저장되며 외부로 전송되지 않아요.
+              </p>
+              <input type="password" id="ai-key" placeholder="sk-ant-... (Anthropic API 키)">
+              <textarea id="ai-concept" placeholder="예: 얼음을 다루는 은둔 검객, 느리지만 한 방이 강함" rows="2"></textarea>
+              <button type="button" class="btn btn-primary" id="ai-generate-btn">스탯 자동 생성</button>
+              <p class="ai-status" id="ai-status"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="roster-panel panel">
+          <div class="panel-head">
+            <span class="eyebrow">02 · ROSTER</span>
+            <h2>저장된 파이터 <span class="count" id="roster-count">0</span></h2>
+          </div>
+          <div id="roster-grid" class="roster-grid">
+            <p class="empty-state" id="roster-empty">아직 만든 파이터가 없습니다. 왼쪽에서 첫 파이터를 만들어보세요.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================== BATTLE ===================== -->
+    <section id="view-battle" class="view">
+      <div class="battle-layout">
+
+        <div class="select-panel panel">
+          <div class="panel-head">
+            <span class="eyebrow">03 · SELECT</span>
+            <h2>싸울 파이터 지정</h2>
+          </div>
+          <div id="select-grid" class="select-grid">
+            <p class="empty-state" id="select-empty">로스터 탭에서 파이터를 먼저 만들어주세요.</p>
+          </div>
+          <div class="battle-controls">
+            <button class="btn btn-primary" id="start-btn" disabled>전투 시작</button>
+            <button class="btn btn-ghost" id="reset-btn">초기화</button>
+          </div>
+          <p class="hint">2명 이상 선택하면 전투를 시작할 수 있어요.</p>
+        </div>
+
+        <div class="arena-panel panel">
+          <div class="panel-head">
+            <span class="eyebrow">04 · ARENA</span>
+            <h2 id="arena-status">대기 중</h2>
+          </div>
+          <div class="arena-wrap">
+            <canvas id="arena-canvas" width="700" height="700"></canvas>
+            <div id="center-message" class="center-message" hidden></div>
+          </div>
+
+          <div class="hp-strip" id="hp-strip"></div>
+
+          <div class="log-panel" id="battle-log"></div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>캐릭터는 이 브라우저에 자동 저장됩니다 (localStorage) · 다른 기기/브라우저에는 동기화되지 않습니다</span>
+  </footer>
+</div>
+
+<script src="app.js"></script>
+<script src="battle.js"></script>
+</body>
+</html>
